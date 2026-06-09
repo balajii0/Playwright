@@ -191,9 +191,41 @@ LLM_MODEL=llama-3.3-70b-versatile
     pe.innerHTML = '<h3 class="kicker">Prompt excerpt</h3><pre class="code" data-label="system prompt">' + escapeHtml(a.promptExcerpt) + '</pre>';
     body.appendChild(pe);
 
-    const so = document.createElement('div');
-    so.innerHTML = '<h3 class="kicker">Sample output</h3><pre class="code" data-label="json">' + escapeHtml(JSON.stringify(a.sampleOutput, null, 2)) + '</pre>';
-    body.appendChild(so);
+    // Run button · POST /run/<id>
+    const runWrap = document.createElement('div');
+    runWrap.innerHTML = '<h3 class="kicker" style="margin-top:24px">Run it</h3>';
+    const runBtn = document.createElement('button');
+    runBtn.textContent = '▶ Run ' + a.name;
+    runBtn.style.cssText = 'padding:10px 16px;border:1px solid ' + a.color + ';background:' + a.color + ';color:#fff;font:600 .88rem "Inter",sans-serif;border-radius:8px;cursor:pointer';
+    const runOut = document.createElement('pre');
+    runOut.className = 'code';
+    runOut.dataset.label = 'live output';
+    runOut.style.marginTop = '12px';
+    runOut.style.display = 'none';
+    runBtn.addEventListener('click', async () => {
+      runBtn.disabled = true; runBtn.textContent = '… running ' + a.name;
+      runOut.style.display = 'block'; runOut.textContent = 'running…';
+      try {
+        const r = await fetch('/run/' + a.id, { method: 'POST' }).then(x => x.json());
+        runOut.textContent = (r.stdout || '') + (r.stderr ? '\n[stderr]\n' + r.stderr : '');
+      } catch (e) {
+        runOut.textContent = 'Run endpoint not available (static preview). Start the dashboard via `npm run ai:dashboard` to run agents live.';
+      }
+      runBtn.disabled = false; runBtn.textContent = '▶ Run ' + a.name;
+    });
+    runWrap.appendChild(runBtn);
+    runWrap.appendChild(runOut);
+    body.appendChild(runWrap);
+
+    // Last verdict · from /api/runs if available
+    const lastWrap = document.createElement('div');
+    lastWrap.innerHTML = '<h3 class="kicker" style="margin-top:24px">Last verdict</h3>';
+    const lastPre = document.createElement('pre');
+    lastPre.className = 'code'; lastPre.dataset.label = 'latest run';
+    const last = (window.__runs && window.__runs[a.id]) || a.sampleOutput;
+    lastPre.textContent = JSON.stringify(last, null, 2);
+    lastWrap.appendChild(lastPre);
+    body.appendChild(lastWrap);
 
     history.replaceState(null, '', '#agent-' + a.id);
     document.querySelectorAll('aside .nav a').forEach(x => x.classList.toggle('active', x.dataset.target === 'agent-' + a.id));
@@ -203,6 +235,10 @@ LLM_MODEL=llama-3.3-70b-versatile
   function escapeHtml(s) {
     return String(s).replace(/[&<>"']/g, c => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[c]));
   }
+
+  // Pull latest verdicts (no-op on static hosts)
+  window.__runs = {};
+  try { window.__runs = await fetch('/api/runs').then(r => r.json()); } catch (e) { /* static */ }
 
   // Auto-open the first agent
   if (reg.agents[0]) renderAgent(reg.agents[0]);

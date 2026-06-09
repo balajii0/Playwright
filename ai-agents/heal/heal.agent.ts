@@ -1,14 +1,15 @@
 // Self-Healing Locator agent · patches Page Objects only when confidence >= 0.7.
 
 import * as fs from 'fs';
-import { askJson } from '../../core/llm';
+import { askJson } from '../core/llm';
 import {
   loadReport,
   readErrorContext,
   extractBrokenLocator,
-} from '../../core/loader';
-import { log } from '../../core/log';
-import type { HealVerdict, TestResult } from '../../core/types';
+} from '../core/loader';
+import { log } from '../core/log';
+import { saveRun } from '../core/artifacts';
+import type { HealVerdict, TestResult } from '../core/types';
 import { HEAL_SYSTEM, healUserPrompt, MOCK_HEAL } from './prompt';
 
 const CONFIDENCE_GATE = 0.7;
@@ -79,6 +80,7 @@ export async function runHeal(
       log.info('Run with --apply to write the patch.');
     }
   }
+  saveRun('heal', out);
   return out;
 }
 

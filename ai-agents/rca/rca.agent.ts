@@ -1,9 +1,10 @@
 // RCA agent · classify failures + route them.
 
-import { askJson } from '../../core/llm';
-import { loadReport, readErrorContext } from '../../core/loader';
-import { log } from '../../core/log';
-import type { RcaVerdict, TestResult } from '../../core/types';
+import { askJson } from '../core/llm';
+import { loadReport, readErrorContext } from '../core/loader';
+import { log } from '../core/log';
+import { saveRun } from '../core/artifacts';
+import type { RcaVerdict, TestResult } from '../core/types';
 import { RCA_SYSTEM, rcaUserPrompt, MOCK_RCA } from './prompt';
 
 interface RcaOptions {
@@ -60,6 +61,7 @@ export async function runRca(
     }
   }
   printSummary(rows);
+  saveRun('rca', rows.map((r) => ({ file: r.test.file, title: r.test.title, ...r.verdict })));
   return rows;
 }
 

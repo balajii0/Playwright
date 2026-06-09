@@ -1,6 +1,20 @@
 {
-  "version": "0.1.0",
+  "version": "0.2.0",
   "agents": [
+    {
+      "id": "triage",
+      "emoji": "🎯",
+      "name": "Triage Orchestrator",
+      "color": "#8b5cf6",
+      "purpose": "The crew lead. Runs RCA, hands locator failures to Heal, runs the Flaky detector, and posts one PR-ready summary. The single command you wire into CI.",
+      "input": "test-results/results.json + ./runs (run history)",
+      "output": "Combined markdown summary: counts per RCA category, healed vs escalated, flaky vs quarantined, Jira drafts.",
+      "run": "npm run ai:triage",
+      "config": "LLM_MODE · LLM_MODEL · JIRA_PROJECT_KEY",
+      "promptExcerpt": "Run RCA on the report, hand locator failures to heal, then run the flaky detector. Print a one-line summary. Keep each sub-agent independent.",
+      "sampleOutput": { "rca": { "product": 1, "locator": 1 }, "heal": { "patched": 1 }, "flaky": { "quarantined": 1 }, "jira": 1 },
+      "howToUse": "Run after every CI build. This is the orchestrator — the other three are its workers."
+    },
     {
       "id": "rca",
       "emoji": "🔍",

@@ -1,8 +1,8 @@
 {
   "name": "agent-factory-cli",
-  "version": "0.1.0",
-  "description": "Three AI agents (RCA, Flaky Detector, Self-Healing) for Playwright frameworks. Pluggable LLM (Groq / DeepSeek / Ollama). Built for The Testing Academy QA Masterclass.",
-  "keywords": ["playwright", "qa", "ai", "agents", "rca", "flaky", "self-healing", "claude-code", "groq", "deepseek", "ollama", "sdet"],
+  "version": "0.2.0",
+  "description": "Four AI agents (RCA, Flaky Detector, Self-Healing Locator, Triage) you add INSIDE a Playwright framework. Pluggable LLM (Groq / DeepSeek / Ollama). Live dashboard. Orchestrated by Claude Code. Built for The Testing Academy QA Masterclass.",
+  "keywords": ["playwright", "qa", "ai", "agents", "rca", "flaky", "self-healing", "dashboard", "claude-code", "groq", "deepseek", "ollama", "sdet"],
   "homepage": "https://qamasterclass.vercel.app/claudeCodeForQA-Part4",
   "repository": {
     "type": "git",
@@ -12,18 +12,15 @@
   "license": "MIT",
   "author": "Pramod Dutta <thetestingacademy@gmail.com> (https://thetestingacademy.com)",
   "type": "commonjs",
-  "main": "cli.ts",
+  "main": "ai-agents/cli.ts",
   "bin": {
     "agent-factory-cli": "bin/agent-factory-cli.js",
     "agent-factory": "bin/agent-factory-cli.js"
   },
   "files": [
     "bin",
-    "cli.ts",
-    "core",
-    "agents",
+    "ai-agents",
     "examples",
-    "ui",
     "tsconfig.json",
     "README.md",
     "LICENSE",
@@ -31,12 +28,12 @@
   ],
   "scripts": {
     "typecheck": "tsc --noEmit",
-    "rca": "ts-node cli.ts rca",
-    "flaky": "ts-node cli.ts flaky",
-    "heal": "ts-node cli.ts heal",
-    "triage": "ts-node cli.ts triage",
-    "ui": "ts-node cli.ts ui",
-    "demo": "bash live-demo.sh",
+    "ai:rca": "ts-node ai-agents/cli.ts rca test-results/results.json",
+    "ai:flaky": "ts-node ai-agents/cli.ts flaky ./runs",
+    "ai:heal": "ts-node ai-agents/cli.ts heal --report test-results/results.json",
+    "ai:triage": "ts-node ai-agents/cli.ts triage test-results/results.json ./runs",
+    "ai:dashboard": "ts-node ai-agents/cli.ts dashboard",
+    "demo": "bash ai-agents/demo.sh",
     "prepack": "npm run typecheck"
   },
   "dependencies": {

@@ -4,20 +4,20 @@ import * as fs from 'fs';
 import * as http from 'http';
 import * as path from 'path';
 import { log } from './core/log';
-import { runRca } from './agents/rca/rca.agent';
-import { runFlaky } from './agents/flaky/flaky.agent';
-import { runHeal } from './agents/heal/heal.agent';
+import { runRca } from './rca/rca.agent';
+import { runFlaky } from './flaky/flaky.agent';
+import { runHeal } from './heal/heal.agent';
 
-const VERSION = require('./package.json').version as string;
+const VERSION = require('../package.json').version as string;
 
-const HELP = `agent-factory-cli v${VERSION} — Three AI agents for Playwright (RCA · Flaky · Heal)
+const HELP = `agent-factory-cli v${VERSION} — Four AI agents for Playwright (RCA · Flaky · Heal · Triage)
 
 Commands:
   rca    [results.json]                  Root-cause analyse failures.
   flaky  [runsDir]                       Detect flaky tests over N runs.
   heal   [--report p] [--apply] [--pom]  Self-heal a broken locator.
   triage [results.json] [runsDir]        Run all three.
-  ui     [port]                          Serve the dashboard (default :4321).
+  dashboard [port]                       Serve the dashboard (default :4321).
   help                                   This.
   version                                Print version.
 
@@ -124,9 +124,9 @@ async function main(): Promise<void> {
       log.header('Triage done');
       return;
     }
-    if (cmd === 'ui') {
+    if (cmd === 'ui' || cmd === 'dashboard') {
       const port = parseInt((positional[0] as string) ?? '4321', 10);
-      serveUi(port);
+      serveDashboard(port);
       return;
     }
     console.log(`Unknown command: ${cmd}\n\n${HELP}`);
@@ -137,10 +137,55 @@ async function main(): Promise<void> {
   }
 }
 
-function serveUi(port: number): void {
-  const uiDir = path.resolve(__dirname, 'ui');
+function serveDashboard(port: number): void {
+  const uiDir = path.resolve(__dirname, 'dashboard');
+  const runsDir = path.resolve(__dirname, '.runs');
   const server = http.createServer((req, res) => {
-    const url = req.url ?? '/';
+    const url = (req.url ?? '/').split('?')[0];
+
+    // GET /api/runs · latest verdicts written by each agent
+    if (url === '/api/runs') {
+      const out: Record<string, unknown> = {};
+      if (fs.existsSync(runsDir)) {
+        for (const f of fs.readdirSync(runsDir).filter((x) => x.endsWith('.json'))) {
+          try {
+            out[f.replace('.json', '')] = JSON.parse(
+              fs.readFileSync(path.join(runsDir, f), 'utf8'),
+            );
+          } catch {
+            /* ignore malformed */
+          }
+        }
+      }
+      res.writeHead(200, { 'Content-Type': 'application/json' });
+      res.end(JSON.stringify(out));
+      return;
+    }
+
+    // POST /run/<agent> · shell out to the matching npm script
+    if (url.startsWith('/run/') && req.method === 'POST') {
+      const agent = url.slice('/run/'.length);
+      const scripts: Record<string, string> = {
+        rca: 'ai:rca',
+        flaky: 'ai:flaky',
+        heal: 'ai:heal',
+        triage: 'ai:triage',
+      };
+      const script = scripts[agent];
+      if (!script) {
+        res.writeHead(404).end(JSON.stringify({ error: 'unknown agent' }));
+        return;
+      }
+      // Lazy require so the dashboard works without child_process on read-only hosts.
+      const { exec } = require('child_process') as typeof import('child_process');
+      exec(`npm run ${script}`, { cwd: path.resolve(__dirname, '..') }, (err, stdout, stderr) => {
+        res.writeHead(200, { 'Content-Type': 'application/json' });
+        res.end(JSON.stringify({ ok: !err, stdout, stderr: stderr || '' }));
+      });
+      return;
+    }
+
+    // Static files from dashboard/
     const filePath =
       url === '/' || url === '/index.html'
         ? path.join(uiDir, 'index.html')
@@ -162,7 +207,7 @@ function serveUi(port: number): void {
     res.end(fs.readFileSync(filePath));
   });
   server.listen(port, () => {
-    log.ok(`UI dashboard · http://localhost:${port}`);
+    log.ok(`Dashboard · http://localhost:${port}`);
   });
 }
 

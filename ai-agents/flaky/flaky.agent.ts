@@ -2,14 +2,15 @@
 // 1) Statistical: bucket pass/fail across N reports, 0 < fails < runs => flaky.
 // 2) Semantic: ask the LLM for the cause + concrete Playwright fix.
 
-import { askJson } from '../../core/llm';
-import { loadRunDir } from '../../core/loader';
-import { log } from '../../core/log';
+import { askJson } from '../core/llm';
+import { loadRunDir } from '../core/loader';
+import { log } from '../core/log';
+import { saveRun } from '../core/artifacts';
 import type {
   FlakySummary,
   FlakyDiagnosis,
   TestResult,
-} from '../../core/types';
+} from '../core/types';
 import { FLAKY_SYSTEM, flakyUserPrompt, MOCK_FLAKY } from './prompt';
 
 const QUARANTINE_RATE = 0.3;
@@ -60,6 +61,7 @@ export async function runFlaky(runDir: string): Promise<FlakyDiagnosis[]> {
     );
   }
   printSummary(out);
+  saveRun('flaky', out);
   return out;
 }
 

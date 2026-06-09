@@ -20,9 +20,7 @@
     "files": true
   },
   "include": [
-    "cli.ts",
-    "core/**/*.ts",
-    "agents/**/*.ts"
+    "ai-agents/**/*.ts"
   ],
   "exclude": ["node_modules", "dist"]
 }

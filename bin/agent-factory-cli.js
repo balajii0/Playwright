@@ -17,4 +17,4 @@ require('ts-node').register({
   project: process.env.TS_NODE_PROJECT,
 });
 
-require(path.join(pkgDir, 'cli.ts'));
+require(path.join(pkgDir, 'ai-agents', 'cli.ts'));
