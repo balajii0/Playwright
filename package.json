@@ -1,0 +1,52 @@
+{
+  "name": "agent-factory-cli",
+  "version": "0.1.0",
+  "description": "Three AI agents (RCA, Flaky Detector, Self-Healing) for Playwright frameworks. Pluggable LLM (Groq / DeepSeek / Ollama). Built for The Testing Academy QA Masterclass.",
+  "keywords": ["playwright", "qa", "ai", "agents", "rca", "flaky", "self-healing", "claude-code", "groq", "deepseek", "ollama", "sdet"],
+  "homepage": "https://qamasterclass.vercel.app/claudeCodeForQA-Part4",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/PramodDutta/agent-factory-cli.git"
+  },
+  "bugs": "https://github.com/PramodDutta/agent-factory-cli/issues",
+  "license": "MIT",
+  "author": "Pramod Dutta <thetestingacademy@gmail.com> (https://thetestingacademy.com)",
+  "type": "commonjs",
+  "main": "cli.ts",
+  "bin": {
+    "agent-factory-cli": "bin/agent-factory-cli.js",
+    "agent-factory": "bin/agent-factory-cli.js"
+  },
+  "files": [
+    "bin",
+    "cli.ts",
+    "core",
+    "agents",
+    "examples",
+    "ui",
+    "tsconfig.json",
+    "README.md",
+    "LICENSE",
+    ".env.example"
+  ],
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "rca": "ts-node cli.ts rca",
+    "flaky": "ts-node cli.ts flaky",
+    "heal": "ts-node cli.ts heal",
+    "triage": "ts-node cli.ts triage",
+    "ui": "ts-node cli.ts ui",
+    "demo": "bash live-demo.sh",
+    "prepack": "npm run typecheck"
+  },
+  "dependencies": {
+    "openai": "^4.77.0",
+    "dotenv": "^16.4.5",
+    "ts-node": "^10.9.2",
+    "typescript": "^5.6.3",
+    "@types/node": "^22.10.0"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}

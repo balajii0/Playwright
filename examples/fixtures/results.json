@@ -1,0 +1,78 @@
+{
+  "config": { "version": "1.49.0" },
+  "suites": [
+    {
+      "title": "tests/checkout.spec.ts",
+      "file": "tests/checkout.spec.ts",
+      "specs": [
+        {
+          "title": "guest can add backpack to cart",
+          "file": "tests/checkout.spec.ts",
+          "tests": [
+            {
+              "results": [
+                {
+                  "status": "failed",
+                  "duration": 31523,
+                  "error": {
+                    "message": "Test timeout of 30000ms exceeded.\n\nError: locator.click: Test timeout of 30000ms exceeded.\nCall log:\n  - waiting for locator('button[name=\"Add to cart\"]')\n",
+                    "stack": "Error: locator.click\n    at /work/tests/checkout.spec.ts:18:8"
+                  },
+                  "attachments": [
+                    {
+                      "name": "error-context",
+                      "path": "error-context.md"
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "tests/login.spec.ts",
+      "file": "tests/login.spec.ts",
+      "specs": [
+        {
+          "title": "rejects bad password",
+          "file": "tests/login.spec.ts",
+          "tests": [
+            {
+              "results": [
+                {
+                  "status": "failed",
+                  "duration": 1280,
+                  "error": {
+                    "message": "Error: expect(locator).toHaveText\n\nExpected string: \"Invalid password\"\nReceived string: \"Wrong credentials\""
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "tests/api.spec.ts",
+      "file": "tests/api.spec.ts",
+      "specs": [
+        {
+          "title": "user create endpoint",
+          "file": "tests/api.spec.ts",
+          "tests": [
+            {
+              "results": [
+                {
+                  "status": "passed",
+                  "duration": 412
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

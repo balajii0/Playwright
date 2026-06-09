@@ -1,0 +1,26 @@
+[
+  {
+    "test": { "file": "tests/checkout.spec.ts", "title": "guest can add backpack to cart" },
+    "verdict": {
+      "category": "locator",
+      "rootCause": "Locator timeout · 'Add to cart' button accessible-name drifted to 'Add to Cart'.",
+      "confidence": 0.86,
+      "evidence": "waiting for locator('button[name=\"Add to cart\"]')",
+      "severity": "high",
+      "suggestedFix": "Re-locate by role with case-insensitive name.",
+      "routeTo": "heal"
+    }
+  },
+  {
+    "test": { "file": "tests/login.spec.ts", "title": "rejects bad password" },
+    "verdict": {
+      "category": "product",
+      "rootCause": "Expected 'Invalid password' but received 'Wrong credentials' · UI copy regression.",
+      "confidence": 0.92,
+      "evidence": "Expected string: 'Invalid password' · Received string: 'Wrong credentials'",
+      "severity": "medium",
+      "suggestedFix": "Confirm copy with PM and update either the UI or the spec.",
+      "routeTo": "jira"
+    }
+  }
+]

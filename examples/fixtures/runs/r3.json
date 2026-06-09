@@ -1,0 +1,29 @@
+{
+  "suites": [
+    {
+      "title": "tests/checkout.spec.ts",
+      "file": "tests/checkout.spec.ts",
+      "specs": [
+        { "title": "guest checkout", "file": "tests/checkout.spec.ts",
+          "tests": [{ "results": [{ "status": "passed", "duration": 4290 }] }] }
+      ]
+    },
+    {
+      "title": "tests/cart.spec.ts",
+      "file": "tests/cart.spec.ts",
+      "specs": [
+        { "title": "cart count updates", "file": "tests/cart.spec.ts",
+          "tests": [{ "results": [{ "status": "failed", "duration": 28800,
+            "error": { "message": "Timeout: page.waitForTimeout(2000) then expect(cartCount).toHaveText('1') — got '0'" } }] }] }
+      ]
+    },
+    {
+      "title": "tests/login.spec.ts",
+      "file": "tests/login.spec.ts",
+      "specs": [
+        { "title": "user logs in", "file": "tests/login.spec.ts",
+          "tests": [{ "results": [{ "status": "passed", "duration": 1140 }] }] }
+      ]
+    }
+  ]
+}
